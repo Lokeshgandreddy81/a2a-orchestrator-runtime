@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-orchestrator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Set up Python 3.11 and install dependencies
+        run: |
+          uv venv --python 3.11 .venv
+          uv pip install --python .venv/bin/python -e ".[dev]"
+      - name: Setup Node 22 for TS runtime RPC test
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ruff lint
+        run: .venv/bin/ruff check orchestrator tests benchmarks
+      - name: Pytest
+        run: .venv/bin/pytest -v
+
+  typescript-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install runtime devDependencies
+        working-directory: runtime
+        run: npm ci || npm install --no-audit --no-fund
+      - name: TypeScript typecheck
+        working-directory: runtime
+        run: npm run typecheck
+      - name: Runtime unit tests
+        working-directory: runtime
+        run: npm test
+      - name: Build sandbox Docker image
+        run: docker build -f Dockerfile.sandbox -t a2a-sandbox:latest .
+      - name: Run 40-probe runtime security & cold-start benchmark
+        working-directory: runtime
+        run: npm run bench

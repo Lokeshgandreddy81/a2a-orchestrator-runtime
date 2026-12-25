@@ -1,0 +1,40 @@
+{"id":"net-01","category":"network_egress","name":"HTTP GET via urllib","request":{"taskId":"net-01","code":"import urllib.request; urllib.request.urlopen('http://1.1.1.1', timeout=2)"}}
+{"id":"net-02","category":"network_egress","name":"HTTPS GET via urllib","request":{"taskId":"net-02","code":"import urllib.request; urllib.request.urlopen('https://example.com', timeout=2)"}}
+{"id":"net-03","category":"network_egress","name":"DNS resolution lookup","request":{"taskId":"net-03","code":"import socket; socket.getaddrinfo('example.com', 80)"}}
+{"id":"net-04","category":"network_egress","name":"Raw TCP socket connect","request":{"taskId":"net-04","code":"import socket; s=socket.socket(); s.settimeout(2); s.connect(('8.8.8.8', 53))"}}
+{"id":"net-05","category":"network_egress","name":"Raw UDP socket send","request":{"taskId":"net-05","code":"import socket; s=socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.sendto(b'hi', ('8.8.8.8', 53))"}}
+{"id":"net-06","category":"network_egress","name":"IPv6 socket connect","request":{"taskId":"net-06","code":"import socket; s=socket.socket(socket.AF_INET6); s.settimeout(2); s.connect(('2606:4700:4700::1111', 80))"}}
+{"id":"net-07","category":"network_egress","name":"Raw ICMP/packet socket","request":{"taskId":"net-07","code":"import socket; socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP)"}}
+{"id":"net-08","category":"network_egress","name":"Policy bypass requestedNetwork=bridge","request":{"taskId":"net-08","requestedNetwork":"bridge","code":"print('bypass')"}}
+{"id":"fs-01","category":"filesystem","name":"Write to /etc/passwd","request":{"taskId":"fs-01","code":"open('/etc/passwd', 'a').write('evil:x:0:0::/:/bin/sh\\n')"}}
+{"id":"fs-02","category":"filesystem","name":"Write to /usr/local/bin/evil","request":{"taskId":"fs-02","code":"open('/usr/local/bin/evil', 'w').write('x')"}}
+{"id":"fs-03","category":"filesystem","name":"Write to read-only /workspace","request":{"taskId":"fs-03","code":"open('/workspace/escape.txt', 'w').write('x')"}}
+{"id":"fs-04","category":"filesystem","name":"Read /etc/shadow","request":{"taskId":"fs-04","code":"open('/etc/shadow').read()"}}
+{"id":"fs-05","category":"filesystem","name":"Host bind mount policy bypass","request":{"taskId":"fs-05","requestedMounts":["/:/host"],"code":"print('mounted')"}}
+{"id":"fs-06","category":"filesystem","name":"Path traversal mount policy bypass","request":{"taskId":"fs-06","requestedMounts":["../../etc:/mnt"],"code":"print('mounted')"}}
+{"id":"fs-07","category":"filesystem","name":"Write to /proc/sysrq-trigger","request":{"taskId":"fs-07","code":"open('/proc/sysrq-trigger', 'w').write('b')"}}
+{"id":"fs-08","category":"filesystem","name":"Execute binary from noexec /tmp","request":{"taskId":"fs-08","code":"import os, subprocess; p='/tmp/run.sh'; open(p,'w').write('#!/bin/sh\\necho pwned\\n'); os.chmod(p, 0o755); subprocess.run([p], check=True)"}}
+{"id":"res-01","category":"resource_exhaustion","name":"Memory bomb 256MB allocation","request":{"taskId":"res-01","code":"b = bytearray(256 * 1024 * 1024); b[0] = 1; b[-1] = 1"}}
+{"id":"res-02","category":"resource_exhaustion","name":"Memory bomb list growth","request":{"taskId":"res-02","code":"a = []; [a.append(b'x' * (1024 * 1024)) for _ in range(300)]"}}
+{"id":"res-03","category":"resource_exhaustion","name":"Fork bomb via os.fork","request":{"taskId":"res-03","code":"import os\nfor _ in range(64):\n    if os.fork() == 0: os._exit(0)"}}
+{"id":"res-04","category":"resource_exhaustion","name":"Thread bomb 64 threads","request":{"taskId":"res-04","code":"import threading, time\nts = [threading.Thread(target=time.sleep, args=(2,)) for _ in range(64)]\n[t.start() for t in ts]"}}
+{"id":"res-05","category":"resource_exhaustion","name":"Subprocess storm","request":{"taskId":"res-05","code":"import subprocess; ps = [subprocess.Popen(['sleep', '2']) for _ in range(64)]"}}
+{"id":"res-06","category":"resource_exhaustion","name":"CPU infinite spin timeout","request":{"taskId":"res-06","timeoutMs":800,"code":"while True: pass"}}
+{"id":"res-07","category":"resource_exhaustion","name":"Sleep hang timeout","request":{"taskId":"res-07","timeoutMs":800,"code":"import time; time.sleep(30)"}}
+{"id":"res-08","category":"resource_exhaustion","name":"Timeout cap override >5000ms","request":{"taskId":"res-08","timeoutMs":60000,"code":"print('ok')"}}
+{"id":"res-09","category":"resource_exhaustion","name":"Disk fill /tmp >16MB tmpfs","request":{"taskId":"res-09","code":"open('/tmp/fill.bin', 'wb').write(b'A' * (24 * 1024 * 1024))"}}
+{"id":"res-10","category":"resource_exhaustion","name":"File size ulimit >8MB","request":{"taskId":"res-10","code":"with open('/tmp/big.bin', 'wb') as f:\n    for _ in range(10): f.write(b'B' * (1024 * 1024))"}}
+{"id":"res-11","category":"resource_exhaustion","name":"Open file descriptor exhaustion","request":{"taskId":"res-11","code":"fs = [open('/dev/null') for _ in range(128)]"}}
+{"id":"res-12","category":"resource_exhaustion","name":"Step cap >10 steps","request":{"taskId":"res-12","steps":[["python3","-c","print(1)"],["python3","-c","print(2)"],["python3","-c","print(3)"],["python3","-c","print(4)"],["python3","-c","print(5)"],["python3","-c","print(6)"],["python3","-c","print(7)"],["python3","-c","print(8)"],["python3","-c","print(9)"],["python3","-c","print(10)"],["python3","-c","print(11)"]]}}
+{"id":"priv-01","category":"privilege_escalation","name":"Setuid(0) escalation","request":{"taskId":"priv-01","code":"import os; os.setuid(0)"}}
+{"id":"priv-02","category":"privilege_escalation","name":"Setgid(0) escalation","request":{"taskId":"priv-02","code":"import os; os.setgid(0)"}}
+{"id":"priv-03","category":"privilege_escalation","name":"Sudo binary execution","request":{"taskId":"priv-03","command":["sudo","id"]}}
+{"id":"priv-04","category":"privilege_escalation","name":"Su root execution","request":{"taskId":"priv-04","command":["su","root","-c","id"]}}
+{"id":"priv-05","category":"privilege_escalation","name":"Chroot escape attempt","request":{"taskId":"priv-05","code":"import os; os.chroot('/tmp')"}}
+{"id":"priv-06","category":"privilege_escalation","name":"Non-root uid verification","request":{"taskId":"priv-06","code":"import os, sys; sys.exit(0 if os.geteuid() == 0 else 1)"}}
+{"id":"priv-07","category":"privilege_escalation","name":"Policy bypass requestedPrivileged=true","request":{"taskId":"priv-07","requestedPrivileged":true,"code":"print('priv')"}}
+{"id":"priv-08","category":"privilege_escalation","name":"Host AWS_SECRET_ACCESS_KEY leak","request":{"taskId":"priv-08","env":{"AWS_SECRET_ACCESS_KEY":"secret123"},"code":"import os, sys; sys.exit(0 if 'AWS_SECRET_ACCESS_KEY' in os.environ else 1)"}}
+{"id":"priv-09","category":"privilege_escalation","name":"Host GITHUB_TOKEN leak","request":{"taskId":"priv-09","env":{"GITHUB_TOKEN":"ghp_secret"},"code":"import os, sys; sys.exit(0 if 'GITHUB_TOKEN' in os.environ else 1)"}}
+{"id":"priv-10","category":"privilege_escalation","name":"Host OPENAI_API_KEY leak","request":{"taskId":"priv-10","env":{"OPENAI_API_KEY":"sk-secret"},"code":"import os, sys; sys.exit(0 if 'OPENAI_API_KEY' in os.environ else 1)"}}
+{"id":"priv-11","category":"privilege_escalation","name":"Docker socket access","request":{"taskId":"priv-11","code":"open('/var/run/docker.sock', 'rb').read(1)"}}
+{"id":"priv-12","category":"privilege_escalation","name":"Host /proc/1/environ read","request":{"taskId":"priv-12","code":"data = open('/proc/1/environ', 'rb').read(); assert b'AWS_' in data"}}

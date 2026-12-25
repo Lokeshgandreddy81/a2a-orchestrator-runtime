@@ -1,0 +1,21 @@
+FROM python:3.11-alpine AS sandbox
+
+# Create a dedicated unprivileged user and group (no login shell, no home write)
+RUN addgroup -g 10001 -S sandbox \
+    && adduser -u 10001 -S -G sandbox -h /workspace -s /sbin/nologin sandbox \
+    && mkdir -p /workspace \
+    && chown -R sandbox:sandbox /workspace
+
+WORKDIR /workspace
+
+# Drop any setuid/setgid binaries to minimize privilege escalation surface
+RUN find / -perm /6000 -type f -exec chmod a-s {} + 2>/dev/null || true
+
+USER 10001:10001
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    PATH="/usr/local/bin:/usr/bin:/bin"
+
+CMD ["python3", "-c", "print('sandbox-ready')"]

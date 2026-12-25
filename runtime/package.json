@@ -1,0 +1,17 @@
+{
+  "name": "a2a-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hardened rootless Docker execution runtime for A2A orchestrator",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test ../tests/runtime.test.ts",
+    "bench": "node --experimental-strip-types ../benchmarks/run_runtime_bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

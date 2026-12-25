@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-25T08:30:01.389358+00:00",
+  "total_tasks": 50,
+  "iterations": 5,
+  "parallel": {
+    "passed_tasks": 50,
+    "failed_tasks": 0,
+    "rejected_tasks": 0,
+    "collisions": 0,
+    "compaction_events": 40,
+    "median_ms": 257.87,
+    "p95_ms": 267.93,
+    "samples_ms": [
+      267.925,
+      259.823,
+      257.872,
+      254.402,
+      257.807
+    ]
+  },
+  "sequential": {
+    "passed_tasks": 50,
+    "failed_tasks": 0,
+    "rejected_tasks": 0,
+    "collisions": 0,
+    "compaction_events": 40,
+    "median_ms": 1808.65,
+    "p95_ms": 1830.68,
+    "samples_ms": [
+      1808.648,
+      1788.976,
+      1827.234,
+      1798.995,
+      1830.681
+    ]
+  },
+  "speedup_x": 7.01
+}
